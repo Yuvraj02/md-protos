@@ -3324,8 +3324,8 @@ const file_blog_v1_blog_proto_rawDesc = "" +
 	"\x11RecordArticleView\x12!.blog.v1.RecordArticleViewRequest\x1a\".blog.v1.RecordArticleViewResponse\x12Z\n" +
 	"\x11RecordArticleRead\x12!.blog.v1.RecordArticleReadRequest\x1a\".blog.v1.RecordArticleReadResponse\x12K\n" +
 	"\fListComments\x12\x1c.blog.v1.ListCommentsRequest\x1a\x1d.blog.v1.ListCommentsResponse\x12N\n" +
-	"\rCreateComment\x12\x1d.blog.v1.CreateCommentRequest\x1a\x1e.blog.v1.CreateCommentResponseB\x8f\x01\n" +
-	"\vcom.blog.v1B\tBlogProtoP\x01Z8github.com/marketing-digest/protos/gen/go/blog/v1;blogv1\xa2\x02\x03BXX\xaa\x02\aBlog.V1\xca\x02\aBlog\\V1\xe2\x02\x13Blog\\V1\\GPBMetadata\xea\x02\bBlog::V1b\x06proto3"
+	"\rCreateComment\x12\x1d.blog.v1.CreateCommentRequest\x1a\x1e.blog.v1.CreateCommentResponseB\x89\x01\n" +
+	"\vcom.blog.v1B\tBlogProtoP\x01Z2github.com/Yuvraj02/md-protos/proto/blog/v1;blogv1\xa2\x02\x03BXX\xaa\x02\aBlog.V1\xca\x02\aBlog\\V1\xe2\x02\x13Blog\\V1\\GPBMetadata\xea\x02\bBlog::V1b\x06proto3"
 
 var (
 	file_blog_v1_blog_proto_rawDescOnce sync.Once

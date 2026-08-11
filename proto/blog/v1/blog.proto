@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package blog.v1;
 
-option go_package = "github.com/marketing-digest/protos/gen/go/blog/v1;blogv1";
+option go_package = "github.com/Yuvraj02/md-protos/proto/blog/v1;blogv1";
 
 // BlogService is the blog/article/comment API used by the gateway.
 service BlogService {

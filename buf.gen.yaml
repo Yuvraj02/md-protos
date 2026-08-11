@@ -1,17 +1,18 @@
 # Code generation for Marketing Digest protobuf contracts (local plugins).
+# Stubs are emitted next to each API module so Go submodule tags include them.
 version: v2
 managed:
   enabled: true
   override:
     - file_option: go_package_prefix
-      value: github.com/marketing-digest/protos/gen/go
+      value: github.com/Yuvraj02/md-protos/proto
 plugins:
   - local: protoc-gen-go
-    out: gen/go
+    out: proto
     opt:
       - paths=source_relative
   - local: protoc-gen-go-grpc
-    out: gen/go
+    out: proto
     opt:
       - paths=source_relative
       - require_unimplemented_servers=false

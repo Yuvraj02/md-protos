@@ -768,8 +768,8 @@ const file_auth_v1_auth_proto_rawDesc = "" +
 	"\x05GetMe\x12\x15.auth.v1.GetMeRequest\x1a\x16.auth.v1.GetMeResponse\x12Z\n" +
 	"\x11GetUserByUsername\x12!.auth.v1.GetUserByUsernameRequest\x1a\".auth.v1.GetUserByUsernameResponse\x12W\n" +
 	"\x10GetPublicProfile\x12 .auth.v1.GetPublicProfileRequest\x1a!.auth.v1.GetPublicProfileResponse\x12W\n" +
-	"\x10GetUserAnalytics\x12 .auth.v1.GetUserAnalyticsRequest\x1a!.auth.v1.GetUserAnalyticsResponseB\x8f\x01\n" +
-	"\vcom.auth.v1B\tAuthProtoP\x01Z8github.com/marketing-digest/protos/gen/go/auth/v1;authv1\xa2\x02\x03AXX\xaa\x02\aAuth.V1\xca\x02\aAuth\\V1\xe2\x02\x13Auth\\V1\\GPBMetadata\xea\x02\bAuth::V1b\x06proto3"
+	"\x10GetUserAnalytics\x12 .auth.v1.GetUserAnalyticsRequest\x1a!.auth.v1.GetUserAnalyticsResponseB\x89\x01\n" +
+	"\vcom.auth.v1B\tAuthProtoP\x01Z2github.com/Yuvraj02/md-protos/proto/auth/v1;authv1\xa2\x02\x03AXX\xaa\x02\aAuth.V1\xca\x02\aAuth\\V1\xe2\x02\x13Auth\\V1\\GPBMetadata\xea\x02\bAuth::V1b\x06proto3"
 
 var (
 	file_auth_v1_auth_proto_rawDescOnce sync.Once

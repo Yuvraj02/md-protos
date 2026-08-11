@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package auth.v1;
 
-option go_package = "github.com/marketing-digest/protos/gen/go/auth/v1;authv1";
+option go_package = "github.com/Yuvraj02/md-protos/proto/auth/v1;authv1";
 
 // AuthService owns the site owner/user profile (no OAuth in this phase).
 service AuthService {
