@@ -1,0 +1,11 @@
+# Env / secrets
+.env
+.env.local
+
+# Generated (committed intentionally for consumers; ignore local buf cache)
+.buf/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store

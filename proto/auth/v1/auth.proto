@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/marketing-digest/protos/gen/go/auth/v1;authv1";
+
+// AuthService owns the site owner/user profile (no OAuth in this phase).
+service AuthService {
+  // Health check for this service.
+  rpc Ping(PingRequest) returns (PingResponse);
+
+  // Return the single site owner (used as "current user" for now).
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  // Look up a user by username.
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
+  // Public profile by user id.
+  rpc GetPublicProfile(GetPublicProfileRequest) returns (GetPublicProfileResponse);
+  // Simple analytics numbers for a user.
+  rpc GetUserAnalytics(GetUserAnalyticsRequest) returns (GetUserAnalyticsResponse);
+}
+
+message PingRequest {
+  string message = 1;
+}
+
+message PingResponse {
+  string message = 1;
+  string service = 2;
+}
+
+message User {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  string username = 4;
+  string avatar = 5;
+  string bio = 6;
+  string created_at = 7;
+}
+
+message TopPost {
+  string id = 1;
+  string title = 2;
+  int64 views = 3;
+}
+
+message UserAnalytics {
+  string user_id = 1;
+  int64 total_views = 2;
+  int32 total_posts = 3;
+  int64 total_likes = 4;
+  int32 followers = 5;
+  int64 views_this_month = 6;
+  int32 posts_this_month = 7;
+  repeated TopPost top_posts = 8;
+}
+
+message GetMeRequest {}
+message GetMeResponse { User user = 1; }
+
+message GetUserByUsernameRequest { string username = 1; }
+message GetUserByUsernameResponse { User user = 1; }
+
+message GetPublicProfileRequest { string user_id = 1; }
+message GetPublicProfileResponse { User user = 1; }
+
+message GetUserAnalyticsRequest { string user_id = 1; }
+message GetUserAnalyticsResponse { UserAnalytics analytics = 1; }

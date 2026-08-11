@@ -1,0 +1,283 @@
+syntax = "proto3";
+
+package blog.v1;
+
+option go_package = "github.com/marketing-digest/protos/gen/go/blog/v1;blogv1";
+
+// BlogService is the blog/article/comment API used by the gateway.
+service BlogService {
+  // Health check for this service.
+  rpc Ping(PingRequest) returns (PingResponse);
+
+  // --- Blogs ---
+  // List every blog (studio home).
+  rpc ListBlogs(ListBlogsRequest) returns (ListBlogsResponse);
+  // Get one blog by id.
+  rpc GetBlog(GetBlogRequest) returns (GetBlogResponse);
+  // Create a new blog (studio; owner secret at gateway).
+  rpc CreateBlog(CreateBlogRequest) returns (CreateBlogResponse);
+  // Update blog name/description/cover/slug.
+  rpc UpdateBlog(UpdateBlogRequest) returns (UpdateBlogResponse);
+  // Add one upvote to a blog.
+  rpc UpvoteBlog(UpvoteBlogRequest) returns (UpvoteBlogResponse);
+
+  // --- Studio articles (all pieces in a blog, drafts included) ---
+  // List articles inside one blog.
+  rpc ListArticles(ListArticlesRequest) returns (ListArticlesResponse);
+  // Get one article in a blog (draft or published).
+  rpc GetArticle(GetArticleRequest) returns (GetArticleResponse);
+  // Create an empty draft in a blog.
+  rpc CreateArticle(CreateArticleRequest) returns (CreateArticleResponse);
+  // Save editor changes (title, content, publish flag, etc.).
+  rpc UpdateArticle(UpdateArticleRequest) returns (UpdateArticleResponse);
+  // Delete an article.
+  rpc DeleteArticle(DeleteArticleRequest) returns (DeleteArticleResponse);
+  // Add one upvote to an article.
+  rpc UpvoteArticle(UpvoteArticleRequest) returns (UpvoteArticleResponse);
+
+  // Publish a never-published article (status DRAFT -> PUBLISHED).
+  rpc PublishArticle(PublishArticleRequest) returns (PublishArticleResponse);
+
+  // --- Edit drafts (for already-published articles) ---
+  // Create or reuse the one active draft (idempotent).
+  rpc EnsureDraft(EnsureDraftRequest) returns (EnsureDraftResponse);
+  // Load the edit draft for an article.
+  rpc GetDraft(GetDraftRequest) returns (GetDraftResponse);
+  // Save editor changes onto the draft (not the live article).
+  rpc UpdateDraft(UpdateDraftRequest) returns (UpdateDraftResponse);
+  // Copy draft onto article, set PUBLISHED, delete draft (one transaction).
+  rpc PublishDraft(PublishDraftRequest) returns (PublishDraftResponse);
+
+  // --- Public reading ---
+  // Discover: all published articles, newest first.
+  rpc ListPublishedArticles(ListPublishedArticlesRequest) returns (ListPublishedArticlesResponse);
+  // Trending: published articles by views this week.
+  rpc ListTrendingArticles(ListTrendingArticlesRequest) returns (ListTrendingArticlesResponse);
+  // Open one published article by id.
+  rpc GetPublishedArticle(GetPublishedArticleRequest) returns (GetPublishedArticleResponse);
+  // Related posts for the bottom of a reader page.
+  rpc ListRelatedArticles(ListRelatedArticlesRequest) returns (ListRelatedArticlesResponse);
+  // Count a page open / click.
+  rpc RecordArticleView(RecordArticleViewRequest) returns (RecordArticleViewResponse);
+  // Count a "meaningful read" (reader scrolled ~halfway).
+  rpc RecordArticleRead(RecordArticleReadRequest) returns (RecordArticleReadResponse);
+
+  // --- Comments ---
+  // List comments on an article.
+  rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse);
+  // Post a new comment (name + email + body).
+  rpc CreateComment(CreateCommentRequest) returns (CreateCommentResponse);
+}
+
+message PingRequest {
+  string message = 1;
+}
+
+message PingResponse {
+  string message = 1;
+  string service = 2;
+}
+
+// BlogStats is rolled-up numbers shown on blog cards.
+message BlogStats {
+  int64 total_views = 1;
+  int32 article_count = 2;
+  int32 total_reading_time_minutes = 3;
+}
+
+message Blog {
+  string id = 1;
+  string name = 2;
+  string slug = 3;
+  string description = 4;
+  string cover_image = 5;
+  string owner_id = 6;
+  int64 upvotes = 7;
+  BlogStats stats = 8;
+  string created_at = 9;  // RFC3339
+  string updated_at = 10;
+}
+
+message ArticleMedia {
+  string image_url = 1;
+  string video_url = 2;
+}
+
+message Comment {
+  string id = 1;
+  string article_id = 2;
+  string name = 3;
+  string email = 4;
+  string website = 5;
+  string body = 6;
+  string created_at = 7;
+}
+
+// Article matches the frontend Article type. content_json is BlogContent as JSON.
+// status is DRAFT or PUBLISHED (single source of truth — no is_draft flag).
+message Article {
+  string id = 1;
+  string blog_id = 2;
+  string title = 3;
+  string excerpt = 4;
+  ArticleMedia media = 5;
+  repeated string tags = 6;
+  string content_json = 7;
+  string status = 8; // DRAFT | PUBLISHED
+  int64 upvotes = 9;
+  int64 views = 10;
+  int64 views_this_week = 11;
+  int64 reads = 12;
+  int32 reading_time_minutes = 13;
+  repeated Comment comments = 14;
+  string published_at = 15; // empty if never published
+  string last_saved = 16;
+  string created_at = 17;
+  string updated_at = 18;
+  bool has_draft = 19; // true if an edit-draft exists (studio only)
+}
+
+// Draft is the in-progress revision of a PUBLISHED article.
+message Draft {
+  string id = 1;
+  string article_id = 2;
+  string blog_id = 3;
+  string title = 4;
+  string excerpt = 5;
+  ArticleMedia media = 6;
+  repeated string tags = 7;
+  string content_json = 8;
+  int32 reading_time_minutes = 9;
+  string created_at = 10;
+  string updated_at = 11;
+}
+
+message ListBlogsRequest {}
+message ListBlogsResponse { repeated Blog blogs = 1; }
+
+message GetBlogRequest { string blog_id = 1; }
+message GetBlogResponse { Blog blog = 1; }
+
+message CreateBlogRequest {
+  string name = 1;
+  string description = 2;
+  string owner_id = 3;
+}
+message CreateBlogResponse { Blog blog = 1; }
+
+message UpdateBlogRequest {
+  string blog_id = 1;
+  string name = 2;
+  string description = 3;
+  string cover_image = 4;
+  string slug = 5;
+}
+message UpdateBlogResponse { Blog blog = 1; }
+
+message UpvoteBlogRequest { string blog_id = 1; }
+message UpvoteBlogResponse { Blog blog = 1; }
+
+message ListArticlesRequest { string blog_id = 1; }
+message ListArticlesResponse { repeated Article articles = 1; }
+
+message GetArticleRequest {
+  string blog_id = 1;
+  string article_id = 2;
+}
+message GetArticleResponse { Article article = 1; }
+
+message CreateArticleRequest { string blog_id = 1; }
+message CreateArticleResponse { Article article = 1; }
+
+message UpdateArticleRequest {
+  string blog_id = 1;
+  string article_id = 2;
+  string title = 3;
+  string excerpt = 4;
+  repeated string tags = 5;
+  ArticleMedia media = 6;
+  string content_json = 7;
+  int32 reading_time_minutes = 10;
+}
+message UpdateArticleResponse { Article article = 1; }
+
+message DeleteArticleRequest {
+  string blog_id = 1;
+  string article_id = 2;
+}
+message DeleteArticleResponse {}
+
+message UpvoteArticleRequest {
+  string blog_id = 1;
+  string article_id = 2;
+}
+message UpvoteArticleResponse { Article article = 1; }
+
+message PublishArticleRequest {
+  string blog_id = 1;
+  string article_id = 2;
+}
+message PublishArticleResponse { Article article = 1; }
+
+message EnsureDraftRequest {
+  string blog_id = 1;
+  string article_id = 2;
+}
+message EnsureDraftResponse { Draft draft = 1; }
+
+message GetDraftRequest {
+  string blog_id = 1;
+  string article_id = 2;
+}
+message GetDraftResponse { Draft draft = 1; }
+
+message UpdateDraftRequest {
+  string blog_id = 1;
+  string article_id = 2;
+  string title = 3;
+  string excerpt = 4;
+  repeated string tags = 5;
+  ArticleMedia media = 6;
+  string content_json = 7;
+  int32 reading_time_minutes = 8;
+}
+message UpdateDraftResponse { Draft draft = 1; }
+
+message PublishDraftRequest {
+  string blog_id = 1;
+  string article_id = 2;
+}
+message PublishDraftResponse { Article article = 1; }
+
+message ListPublishedArticlesRequest {}
+message ListPublishedArticlesResponse { repeated Article articles = 1; }
+
+message ListTrendingArticlesRequest {}
+message ListTrendingArticlesResponse { repeated Article articles = 1; }
+
+message GetPublishedArticleRequest { string article_id = 1; }
+message GetPublishedArticleResponse { Article article = 1; }
+
+message ListRelatedArticlesRequest {
+  string article_id = 1;
+  int32 limit = 2;
+}
+message ListRelatedArticlesResponse { repeated Article articles = 1; }
+
+message RecordArticleViewRequest { string article_id = 1; }
+message RecordArticleViewResponse {}
+
+message RecordArticleReadRequest { string article_id = 1; }
+message RecordArticleReadResponse {}
+
+message ListCommentsRequest { string article_id = 1; }
+message ListCommentsResponse { repeated Comment comments = 1; }
+
+message CreateCommentRequest {
+  string article_id = 1;
+  string name = 2;
+  string email = 3;
+  string website = 4;
+  string body = 5;
+}
+message CreateCommentResponse { Comment comment = 1; }
